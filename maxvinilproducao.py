@@ -18,21 +18,21 @@ try:
     
     # 2. Define o caminho completo da pasta de destino e a cria se ela não existir
     caminho_destino_base = r"C:\TOTVS\p12_maxvinil\Protheus\apo\custom"
-    caminho_destino_rpo = os.path.join(caminho_destino_base, nome_pasta_destino)
+    caminho_destino_rpo_dir = os.path.join(caminho_destino_base, nome_pasta_destino)
 
-    print(f"Criando diretório de destino: {caminho_destino_rpo}")
-    os.makedirs(caminho_destino_rpo, exist_ok=True)
+    print(f"Criando diretório de destino: {caminho_destino_rpo_dir}")
+    os.makedirs(caminho_destino_rpo_dir, exist_ok=True)
     
     # 3. Copia o arquivo .rpo para o novo diretório
-    print(f"\nCopiando {caminho_origem_rpo} para {caminho_destino_rpo}...")
-    shutil.copy2(caminho_origem_rpo, caminho_destino_rpo)
+    print(f"\nCopiando {caminho_origem_rpo} para {caminho_destino_rpo_dir}...")
+    shutil.copy2(caminho_origem_rpo, caminho_destino_rpo_dir)
     print("Arquivo .rpo copiado com sucesso!")
     
     # Obtém o nome do arquivo .rpo (ex: "mycustom.rpo")
     nome_rpo = os.path.basename(caminho_origem_rpo)
 
     # Monta o novo caminho completo do .rpo para a substituição
-    novo_caminho_rpo = os.path.join(caminho_destino_rpo, nome_rpo)
+    novo_caminho_rpo_completo = os.path.join(caminho_destino_rpo_dir, nome_rpo)
     
     print("\nIniciando a alteração dos arquivos appserver.ini...")
     
@@ -54,10 +54,10 @@ try:
                     alterado = False
                     
                     for linha in linhas:
-                        # Verifica se a linha começa com "RpoCustom="
-                        if linha.strip().lower().startswith("rpocustom="):
-                            # Se a linha for o caminho do RPO, substitui
-                            novo_conteudo.append(f"RpoCustom={novo_caminho_rpo}")
+                        # VERIFICAÇÃO FINAL: Checa se a linha começa com "RpoCustom=" E o caminho exato
+                        if linha.strip().lower().startswith(r"rpocustom=c:\totvs\p12_maxvinil\protheus\apo\custom"):
+                            # Se a validação passar, substitui a linha inteira pelo novo caminho
+                            novo_conteudo.append(f"RpoCustom={novo_caminho_rpo_completo}")
                             alterado = True
                         else:
                             novo_conteudo.append(linha)
@@ -68,7 +68,7 @@ try:
                             f.write("\n".join(novo_conteudo))
                         print(f"  -> {nome_arquivo}: Caminho do RpoCustom alterado.")
                     else:
-                        print(f"  -> {nome_arquivo}: Linha 'RpoCustom=' não encontrada. Nenhuma alteração feita.")
+                        print(f"  -> {nome_arquivo}: Linha 'RpoCustom=' não atende a validação. Nenhuma alteração feita.")
                     
                 except Exception as e:
                     print(f"  -> ERRO ao processar {nome_arquivo}: {e}")
